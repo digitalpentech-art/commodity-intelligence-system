@@ -24,7 +24,6 @@ def create_app(config_class=Config):
         return User.query.get(int(id))
 
     from app.auth import bp as auth_bp
-
     app.register_blueprint(auth_bp, url_prefix='/auth')
 
     from app.prices import bp as prices_bp
@@ -41,4 +40,5 @@ def create_app(config_class=Config):
 
     return app
 
-from app import models
+from . import models
+
