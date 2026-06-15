@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Submit Price - Commodity Intel{% endblock %}
+{% block content %}
+<h2>Submit Commodity Price</h2>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mt-4">
+            <div class="card-body">
+                <form method="POST" id="priceForm">
+                    <div class="mb-3">
+                        <label class="form-label">Commodity</label>
+                        <select name="commodity_id" class="form-select" required>
+                            <option value="">Select Commodity</option>
+                            {% for c in commodities %}
+                                <option value="{{ c.id }}">{{ c.name }} ({{ c.unit }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">State</label>
+                            <select name="state_id" id="stateSelect" class="form-select" required>
+                                <option value="">Select State</option>
+                                {% for s in states %}
+                                    <option value="{{ s.id }}">{{ s.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">LGA</label>
+                            <select name="lga_id" id="lgaSelect" class="form-select" required disabled>
+                                <option value="">Select LGA</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ward</label>
+                            <select name="ward_id" id="wardSelect" class="form-select" required disabled>
+                                <option value="">Select Ward</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Market</label>
+                            <select name="market_id" id="marketSelect" class="form-select" required disabled>
+                                <option value="">Select Market</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Price (NGN)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₦</span>
+                            <input type="number" step="0.01" name="price" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit Report</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    const stateSelect = document.getElementById('stateSelect');
+    const lgaSelect = document.getElementById('lgaSelect');
+    const wardSelect = document.getElementById('wardSelect');
+    const marketSelect = document.getElementById('marketSelect');
+
+    async function updateDropdown(endpoint, dropdown) {
+        dropdown.innerHTML = '<option value="">Loading...</option>';
+        dropdown.disabled = true;
+        
+        try {
+            const response = await fetch(endpoint);
+            const data = await response.json();
+            
+            dropdown.innerHTML = '<option value="">Select Option</option>';
+            data.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.name;
+                dropdown.appendChild(option);
+            });
+            dropdown.disabled = false;
+        } catch (e) {
+            dropdown.innerHTML = '<option value="">Error loading data</option>';
+        }
+    }
+
+    stateSelect.addEventListener('change', async () => {
+        const stateId = stateSelect.value;
+        lgaSelect.innerHTML = '<option value="">Select LGA</option>';
+        wardSelect.innerHTML = '<option value="">Select Ward</option>';
+        marketSelect.innerHTML = '<option value="">Select Market</option>';
+        wardSelect.disabled = true;
+        marketSelect.disabled = true;
+        
+        if (stateId) {
+            await updateDropdown(`/prices/api/locations/lgas/${stateId}`, lgaSelect);
+        } else {
+            lgaSelect.disabled = true;
+        }
+    });
+
+    lgaSelect.addEventListener('change', async () => {
+        const lgaId = lgaSelect.value;
+        wardSelect.innerHTML = '<option value="">Select Ward</option>';
+        marketSelect.innerHTML = '<option value="">Select Market</option>';
+        marketSelect.disabled = true;
+        
+        if (lgaId) {
+            await updateDropdown(`/prices/api/locations/wards/${lgaId}`, wardSelect);
+        } else {
+            wardSelect.disabled = true;
+        }
+    });
+
+    wardSelect.addEventListener('change', async () => {
+        const wardId = wardSelect.value;
+        marketSelect.innerHTML = '<option value="">Select Market</option>';
+        
+        if (wardId) {
+            await updateDropdown(`/prices/api/locations/markets/${wardId}`, marketSelect);
+        } else {
+            marketSelect.disabled = true;
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

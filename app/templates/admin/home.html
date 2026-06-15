@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel - Commodity Intel{% endblock %}
+{% block content %}
+<h2>Admin Verification Panel</h2>
+<p class="text-muted">Review and verify crowdsourced price submissions to maintain data integrity.</p>
+
+<div class="table-responsive mt-4">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Report ID</th>
+                <th>Commodity</th>
+                <th>Market</th>
+                <th>Price (NGN)</th>
+                <th>User</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in reports %}
+                <tr>
+                    <td>{{ report.id }}</td>
+                    <td>{{ report.commodity.name }}</td>
+                    <td>{{ report.market.name }}</td>
+                    <td>₦{{ "%.2f"|format(report.price) }}</td>
+                    <td>{{ report.user.username }}</td>
+                    <td>
+                        <span class="badge {% if report.status == 'verified' %}bg-success{% elif report.status == 'flagged' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ report.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.verify_report', report_id=report.id) }}" class="btn btn-sm btn-success">Verify</a>
+                        <a href="{{ url_for('admin.reject_report', report_id=report.id) }}" class="btn btn-sm btn-danger">Reject</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" class="text-center">No reports requiring attention.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

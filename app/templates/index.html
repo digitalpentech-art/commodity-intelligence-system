@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Home - Commodity Intel{% endblock %}
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold">Nigeria Commodity Price Monitoring</h1>
+        <p class="col-md-8 fs-4">Crowdsourcing real-time commodity price intelligence for a more transparent and efficient market.</p>
+        <a href="{{ url_for('prices.submit') }}" class="btn btn-primary btn-lg">Submit a Price</a>
+        <a href="{{ url_for('analytics.dashboard') }}" class="btn btn-outline-secondary btn-lg">View Analytics</a>
+    </div>
+</div>
+{% endblock %}

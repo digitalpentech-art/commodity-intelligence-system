@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Analytics Dashboard - Commodity Intel{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Price Intelligence Dashboard</h2>
+    <div class="col-md-3">
+        <select id="commoditySelect" class="form-select">
+            <option value="">Select Commodity</option>
+            {% for c in commodities %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Price Trends (Last 30 Days)</h5>
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Price Distribution Map</h5>
+                <div id="map" style="height: 400px;" class="rounded bg-light"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Regional Average</h5>
+                <div class="display-4 my-4" id="avgPrice">₦0.00</div>
+                <p class="text-muted">Current average for selected commodity</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #map { width: 100%; border: 1px solid #ddd; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const commoditySelect = document.getElementById('commoditySelect');
+    const avgPriceDisplay = document.getElementById('avgPrice');
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    
+    // Initialize Map
+    const map = L.map('map').setView([9.082, 8.675], 6); // Center of Nigeria
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    let markersLayer = L.layerGroup().addTo(map);
+
+    let trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Average Price (NGN)',
+                data: [],
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.1,
+                fill: true,
+                backgroundColor: 'rgba(75, 192, 192, 0.2)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: false }
+            }
+        }
+    });
+
+    async function updateDashboard(commodityId) {
+        if (!commodityId) return;
+
+        // Update Trends
+        try {
+            const trendRes = await fetch(`/analytics/api/trends/${commodityId}`);
+            const trendData = await trendRes.json();
+            
+            trendChart.data.labels = trendData.map(d => d.date);
+            trendChart.data.datasets[0].data = trendData.map(d => d.price);
+            trendChart.update();
+        } catch (e) {
+            console.error('Error loading trends:', e);
+        }
+
+        // Update Average
+        try {
+            const avgRes = await fetch(`/analytics/api/average/${commodityId}`);
+            const avgData = await avgRes.json();
+            avgPriceDisplay.textContent = `₦${avgData.average.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+        } catch (e) {
+            console.error('Error loading average:', e);
+        }
+
+        // Update Map
+        try {
+            const mapRes = await fetch(`/analytics/api/map/${commodityId}`);
+            const mapData = await mapRes.json();
+            
+            markersLayer.clearLayers();
+            mapData.forEach(m => {
+                L.marker([m.lat, m.lng])
+                 .bindPopup(`<b>${m.name}</b><br>Avg Price: ₦${m.avg_price.toFixed(2)}`)
+                 .addTo(markersLayer);
+            });
+            
+            if (mapData.length > 0) {
+                const group = new L.featureGroup(markersLayer.getLayers());
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        } catch (e) {
+            console.error('Error loading map:', e);
+        }
+    }
+
+    commoditySelect.addEventListener('change', () => {
+        updateDashboard(commoditySelect.value);
+    });
+</script>
+{% endblock %}
+{% endblock %}
