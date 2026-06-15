@@ -1,12 +1,89 @@
 {% extends "base.html" %}
 {% block title %}Home - Commodity Intel{% endblock %}
 {% block content %}
-<div class="p-5 mb-4 bg-light rounded-3">
-    <div class="container-fluid py-5">
-        <h1 class="display-5 fw-bold">Nigeria Commodity Price Monitoring</h1>
-        <p class="col-md-8 fs-4">Crowdsourcing real-time commodity price intelligence for a more transparent and efficient market.</p>
-        <a href="{{ url_for('prices.submit') }}" class="btn btn-primary btn-lg">Submit a Price</a>
-        <a href="{{ url_for('analytics.dashboard') }}" class="btn btn-outline-secondary btn-lg">View Analytics</a>
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="hero-title">Nigeria Commodity <br><span class="text-primary-custom" style="color: var(--accent-color) !important;">Price Intelligence</span></h1>
+        <p class="hero-subtitle mx-auto">Crowdsourcing real-time price data to empower farmers, traders, and policymakers with transparent market insights across all 36 states.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('prices.submit') }}" class="btn btn-primary btn-lg">Submit a Price</a>
+            <a href="{{ url_for('analytics.dashboard') }}" class="btn btn-outline-light btn-lg">View Analytics</a>
+        </div>
     </div>
-</div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Use Commodity Intel?</h2>
+            <p class="text-muted">Our platform bridges the information gap in agricultural trade.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <span class="feature-icon">📊</span>
+                    <h3 class="feature-title">Market Transparency</h3>
+                    <p class="text-muted">Get real-time access to commodity prices from various markets, reducing exploitation by middlemen.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <span class="feature-icon">🌍</span>
+                    <h3 class="feature-title">National Coverage</h3>
+                    <p class="text-muted">Data collected from all 36 states, providing a comprehensive view of price trends across Nigeria.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <span class="feature-icon">🛡️</span>
+                    <h3 class="feature-title">Verified Intelligence</h3>
+                    <p class="text-muted">Advanced anomaly detection flags suspicious price reports to ensure data integrity and reliability.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light-custom">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="fw-bold mb-4">How It Works</h2>
+                <div class="d-flex mb-4">
+                    <div class="me-3">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: bold;">1</div>
+                    </div>
+                    <div>
+                        <h5>Submit Local Prices</h5>
+                        <p class="text-muted">Users report current prices for commodities in their local market.</p>
+                    </div>
+                </div>
+                <div class="d-flex mb-4">
+                    <div class="me-3">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: bold;">2</div>
+                    </div>
+                    <div>
+                        <h5>AI-Powered Verification</h5>
+                        <p class="text-muted">Our system automatically flags anomalies and verifies reports based on historical data.</p>
+                    </div>
+                </div>
+                <div class="d-flex mb-4">
+                    <div class="me-3">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: bold;">2</div>
+                    </div>
+                    <div>
+                        <h5>Actionable Insights</h5>
+                        <p class="text-muted">Policymakers and traders use the analytics dashboard to make informed decisions.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 text-center">
+                <!-- Placeholder for a stylized illustration or image -->
+                <div class="p-5 bg-white rounded-4 shadow-sm border" style="min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 6rem;">🌾</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}
